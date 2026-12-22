@@ -164,3 +164,19 @@ New Project 12
         └ prisma-m17 (Mesh 9, skin 0)
       └ Group (Eye L: Sphere/Iris/pupil/cornea -> Mesh 10-13)
       └ Group (Eye R: Sphere/Iris/pupil/cornea -> Mesh 14-17)
+
+
+
+      ## 8. How the Test App Uses This GLB (UPDATED)
+
+- Loads ./lana.glb with GLTFLoader. Ignores gltf.animations completely (no AnimationMixer).
+- Pose system: Rest pose (baseQ) + explicit character-space delta rotations.
+- NO setFromUnitVectors / NO pickChild (fixes upper-body 180° twist & zombie limb roll).
+- Spine/head: waist/chest/neck/head small X lean, Y twist, Z roll deltas.
+- Legs: left/rightThigh X swing + Z spread, Calf X knee bend, Foot X counter-pitch (toes forward).
+- Arms: Z adduction auto-computed from rest T/A-pose (baseArmZL/baseArmZR) -> X swing ->
+  Y inward for gun/hand-up poses. Elbow bends around X.
+- Order used: Euler 'YXZ' (matrix R_y * R_x * R_z => applies Z first, then X, then Y).
+- Root charRoot handles facingYaw/crouch/sit/sleep/jump; children inherit via restRelCharQ math.
+- Sockets shown as yellow spheres when SOCK ON. Fire uses Socket_Hand_Right.
+- RIG debug panel applies post-local extra quaternion offsets (stored in localStorage lana_debug_offsets).

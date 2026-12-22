@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lana Rig Test — Zombiland</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d09;
+    font-family:system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none;}
+  button{font-family:inherit;}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;}
+
+  #loading{position:fixed;inset:0;z-index:100;display:flex;align-items:center;
+    justify-content:center;text-align:center;padding:24px;background:#080d09;
+    color:#9fe;font-weight:700;font-size:14px;line-height:1.55;}
+  #loading small{display:block;margin-top:8px;color:#7ab;font-weight:500;font-size:11px;}
+
+  #rotateHint{display:none;position:fixed;inset:0;z-index:99;background:rgba(5,10,7,.94);
+    color:#9fe;align-items:center;justify-content:center;text-align:center;
+    font-size:18px;font-weight:700;padding:24px;}
+  @media (orientation: portrait){
+    #rotateHint{display:flex;}
+  }
+
+  #topbar{position:fixed;top:8px;left:8px;right:8px;z-index:10;display:flex;
+    justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;}
+  #status{font-size:10px;color:#bfe;background:rgba(0,0,0,.5);padding:6px 8px;
+    border-radius:8px;max-width:44vw;line-height:1.35;pointer-events:none;}
+  #toggles{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;}
+  .tbtn{font-size:10px;font-weight:700;padding:6px 7px;border-radius:7px;
+    background:rgba(10,25,18,.82);border:1px solid #2a5a3a;color:#bfe;
+    pointer-events:auto;touch-action:none;}
+  .tbtn.on{background:#1f5a35;border-color:#6f9;color:#fff;}
+
+  .joy{position:fixed;bottom:12px;width:140px;height:140px;border-radius:50%;
+    background:rgba(10,25,18,.35);border:2px solid rgba(90,255,170,.35);
+    z-index:11;touch-action:none;}
+  #joyL{left:14px;}
+  #joyR{right:14px;border-color:rgba(100,170,255,.4);}
+  .joy .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+    background:rgba(120,255,180,.55);border:2px solid #bff;
+    transform:translate(-50%,-50%);pointer-events:none;
+    box-shadow:0 0 12px rgba(90,255,170,.4);}
+  #joyR .knob{background:rgba(120,180,255,.55);border-color:#def;
+    box-shadow:0 0 12px rgba(100,170,255,.4);}
+  .joy .ring{position:absolute;left:50%;top:50%;width:46%;height:46%;
+    transform:translate(-50%,-50%);border:1px dashed rgba(255,255,255,.4);
+    border-radius:50%;pointer-events:none;}
+
+  #actions{position:fixed;right:10px;bottom:158px;z-index:12;display:grid;
+    grid-template-columns:repeat(3,58px);gap:5px;pointer-events:auto;}
+  .act{height:42px;border-radius:9px;background:rgba(15,25,18,.85);
+    border:1px solid #3a6a4a;color:#d8ffe2;font-size:9.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    line-height:1.05;padding:2px;touch-action:none;}
+  .act.red{background:rgba(90,20,20,.88);border-color:#e66;}
+  .act.blue{background:rgba(20,40,80,.88);border-color:#69f;}
+  .act.on{border-color:#9f9;background:rgba(30,80,50,.92);box-shadow:0 0 8px rgba(90,255,150,.4);}
+
+  .panel{position:fixed;z-index:30;background:rgba(5,11,8,.97);
+    border:1px solid #2f6a4a;color:#cfe;border-radius:10px;padding:10px;
+    display:none;font-size:11px;box-shadow:0 8px 30px rgba(0,0,0,.6);}
+  .panel.show{display:block;}
+  #infoPanel{left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(92vw,640px);max-height:84vh;overflow:auto;}
+  #rigPanel{left:10px;top:64px;width:min(88vw,310px);max-height:80vh;overflow:auto;}
+  .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
+  .prow b{color:#9fe;font-size:12px;}
+  .pclose{width:26px;height:26px;border-radius:6px;border:1px solid #a55;
+    background:#3a1515;color:#fff;font-weight:700;font-size:12px;touch-action:none;}
+  #infoText{white-space:pre-wrap;margin:0;font-size:10px;line-height:1.45;color:#bfe;}
+  .rrow{display:flex;align-items:center;gap:6px;margin:6px 0;}
+  .rrow select{flex:1;background:#0d1a12;color:#dff;border:1px solid #3a6a4a;
+    border-radius:6px;padding:5px;font-size:11px;}
+  .rrow input[type=range]{flex:1;accent-color:#5aff8a;}
+  .rrow span{width:34px;text-align:right;font-size:10px;color:#9fe;}
+  .pbtn{flex:1;padding:6px 4px;border-radius:6px;border:1px solid #3a6a4a;
+    background:#12251a;color:#dff;font-size:10px;font-weight:700;touch-action:none;}
+  .small{margin-top:6px;font-size:9.5px;color:#8aa;line-height:1.4;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="loading">Loading lana.glb ...</div>
+<div id="rotateHint">📱 Phone ko LANDSCAPE (horizontal) me ghumao</div>
+
+<div id="topbar">
+  <div id="status">Loading...</div>
+  <div id="toggles">
+    <button class="tbtn" id="tAuto">AUTO</button>
+    <button class="tbtn" id="tSkel">SKEL</button>
+    <button class="tbtn" id="tSock">SOCK</button>
+    <button class="tbtn" id="tGrid">GRID</button>
+    <button class="tbtn" id="tRig">RIG</button>
+    <button class="tbtn" id="tInfo">INFO</button>
+    <button class="tbtn" id="tCam">CAM</button>
+  </div>
+</div>
+
+<div id="joyL" class="joy"><div class="ring"></div><div class="knob"></div></div>
+<div id="joyR" class="joy"><div class="knob"></div></div>
+
+<div id="actions">
+  <button class="act" id="bJump">JUMP</button>
+  <button class="act" id="bCrouch">CROUCH</button>
+  <button class="act" id="bSit">SIT</button>
+  <button class="act" id="bSleep">SLEEP</button>
+  <button class="act" id="bTurn">TURN 180°</button>
+  <button class="act blue" id="bGun">GUN POSE</button>
+  <button class="act" id="bHandL">HAND L</button>
+  <button class="act" id="bHandR">HAND R</button>
+  <button class="act red" id="bFire">FIRE</button>
+</div>
+
+<div id="infoPanel" class="panel">
+  <div class="prow"><b>GLB INFO — lana.glb</b><button class="pclose" id="infoClose">X</button></div>
+  <pre id="infoText">Loading...</pre>
+</div>
+
+<div id="rigPanel" class="panel">
+  <div class="prow"><b>RIG DEBUG</b><button class="pclose" id="rigClose">X</button></div>
+  <div class="rrow"><select id="boneSel"></select></div>
+  <div class="rrow">X <input type="range" id="rx" min="-180" max="180" step="1" value="0"><span id="vx">0</span></div>
+  <div class="rrow">Y <input type="range" id="ry" min="-180" max="180" step="1" value="0"><span id="vy">0</span></div>
+  <div class="rrow">Z <input type="range" id="rz" min="-180" max="180" step="1" value="0"><span id="vz">0</span></div>
+  <div class="rrow">
+    <button class="pbtn" id="rReset">Reset Bone</button>
+    <button class="pbtn" id="rCopy">Copy JSON</button>
+    <button class="pbtn" id="rClear">Clear All</button>
+  </div>
+  <div class="small">Procedural pose ke BAAD extra local rotation (degrees). Fingers/head/spine fine-tune ke liye. Copy JSON karke bhej dena.</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+
+/* ---------------- renderer / scene / camera ---------------- */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b130e);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.03, 120);
+camera.position.set(0, 1.25, 3.9);
+camera.lookAt(0, 0.95, 0);
+
+/* lights */
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x233322, 1.5);
+scene.add(hemi);
+const dl = new THREE.DirectionalLight(0xffffff, 2.4);
+dl.position.set(3, 6, 4);
+scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0x88aaff, 0.9);
+dl2.position.set(-4, 2, -3);
+scene.add(dl2);
+
+/* ground / grid / axes */
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(8, 48),
+  new THREE.MeshStandardMaterial({ color: 0x14201a, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.002;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(16, 16, 0x2f6a4a, 0x183024);
+grid.position.y = 0.001;
+scene.add(grid);
+
+const axes = new THREE.AxesHelper(1.2);
+scene.add(axes);
+
+/* ---------------- globals ---------------- */
+let charRoot = null;
+let modelRoot = null;
+let skeletonHelper = null;
+let loaded = false;
+let gltfAnimNames = [];
+
+const bones = {};
+const boneByLower = {};
+let boneList = [];
+const baseQ = new Map();
+const sockets = {};
+let socketMarkers = [];
+
+let R = {};
+
+let debugOffsets = {};
+try { debugOffsets = JSON.parse(localStorage.getItem('lana_debug_offsets') || '{}') || {}; }
+catch (e) { debugOffsets = {}; }
+
+/* camera state */
+let camYaw = 0, camPitch = 0.32, camDist = 3.9;
+let autoRotate = false;
+let showSkel = false, showSock = false, showGrid = true;
+
+/* input */
+const moveInput = { x: 0, y: 0, mag: 0 };
+const lookInput = { x: 0, y: 0, mag: 0 };
+
+/* character state */
+let pose = 'idle'; // idle | gun | handL | handR | crouch | sit | sleep
+let facingYaw = 0;
+let pitchCur = 0;
+let dropCur = 0;
+let speedCur = 0;
+let phase = 0;
+let jumpY = 0, vy = 0, grounded = true;
+let firingT = 0, fireCd = 0, fireRequested = false;
+let time = 0;
+
+const effects = [];
+
+/* ---------------- math helpers ---------------- */
+const charQ = new THREE.Quaternion();
+function W(x, y, z) {
+  return new THREE.Vector3(x, y, z).normalize().applyQuaternion(charQ);
+}
+function wrapAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+function getBone(n) {
+  if (!n) return null;
+  return bones[n] || boneByLower[String(n).toLowerCase()] || null;
+}
+function pickChild(bone, pref) {
+  if (pref && pref.parent === bone) return pref;
+  for (const c of bone.children) if (c.isBone) return c;
+  for (const c of bone.children) return c;
+  return null;
+}
+
+/* ---------------- aim / procedural rig math ---------------- */
+const _vA = new THREE.Vector3();
+const _vB = new THREE.Vector3();
+const _vC = new THREE.Vector3();
+const _vP = new THREE.Vector3();
+const _vS = new THREE.Vector3();
+const _qA = new THREE.Quaternion();
+const _qB = new THREE.Quaternion();
+const _qC = new THREE.Quaternion();
+const _eDbg = new THREE.Euler();
+
+function aim(bone, childPref, targetWorld) {
+  if (!bone || !bone.parent) return;
+  const ch = (childPref && childPref.parent === bone) ? childPref : pickChild(bone, childPref);
+  if (!ch) return;
+
+  // bone matrixWorld from parent current + bone local
+  bone.updateMatrix();
+  bone.matrixWorld.multiplyMatrices(bone.parent.matrixWorld, bone.matrix);
+
+  _vA.setFromMatrixPosition(bone.matrixWorld);
+  _vB.copy(ch.position).applyMatrix4(bone.matrixWorld).sub(_vA);
+  if (_vB.lengthSq() < 1e-10) return;
+  _vB.normalize();
+  _vC.copy(targetWorld).normalize();
+
+  _qA.setFromUnitVectors(_vB, _vC);
+
+  bone.matrixWorld.decompose(_vP, _qB, _vS);        // current world quat
+  bone.parent.matrixWorld.decompose(_vP, _qC, _vS); // parent world quat
+
+  _qB.premultiply(_qA);                             // newWorld = delta * worldQ
+  _qC.invert().multiply(_qB);                       // local = invParent * newWorld
+
+  bone.quaternion.copy(_qC);
+  bone.updateMatrix();
+  bone.matrixWorld.multiplyMatrices(bone.parent.matrixWorld, bone.matrix);
+}
+
+/* ---------------- audio (synthetic gun sound) ---------------- */
+let actx = null;
+function ensureAudio() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  if (actx && actx.state === 'suspended') actx.resume();
+}
+function playShot() {
+  if (!actx) return;
+  const t = actx.currentTime;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = 'square';
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(60, t + 0.07);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.25, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + 0.12);
+
+  const len = Math.floor(actx.sampleRate * 0.05);
+  const buf = actx.createBuffer(1, len, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = actx.createBufferSource();
+  src.buffer = buf;
+  const ng = actx.createGain();
+  ng.gain.value = 0.11;
+  src.connect(ng); ng.connect(actx.destination);
+  src.start(t);
+}
+
+/* ---------------- GLB load ---------------- */
+const loader = new GLTFLoader();
+loader.load('./lana.glb', onLoaded, undefined, onError);
+
+function onError(err) {
+  console.error(err);
+  const el = $('loading');
+  el.style.display = 'flex';
+  el.innerHTML = 'lana.glb load nahi hua 😕' +
+    '<small>lana.glb ko index.html ke SAME folder me rakho. File ko GitHub Pages / http server se kholo (file:// se GLB fetch block hota hai).</small>';
+}
+
+function onLoaded(gltf) {
+  modelRoot = gltf.scene;
+  gltfAnimNames = (gltf.animations || []).map(a => a.name || '(unnamed)');
+
+  modelRoot.traverse(o => {
+    if (o.isBone) {
+      bones[o.name] = o;
+      boneByLower[o.name.toLowerCase()] = o;
+      boneList.push(o);
+    }
+    if (o.name && o.name.startsWith('Socket_')) sockets[o.name] = o;
+    if (o.isMesh) o.frustumCulled = false;
+  });
+
+  boneList.forEach(b => baseQ.set(b, b.quaternion.clone()));
+
+  // socket markers
+  for (const n in sockets) {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(0.035, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffcc33, depthTest: false, transparent: true, opacity: 0.95 })
+    );
+    m.renderOrder = 999;
+    m.visible = showSock;
+    sockets[n].add(m);
+    socketMarkers.push(m);
+  }
+
+  // feet to ground
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  modelRoot.position.y = -box.min.y;
+
+  charRoot = new THREE.Group();
+  charRoot.rotation.order = 'YXZ';
+  charRoot.add(modelRoot);
+  scene.add(charRoot);
+
+  skeletonHelper = new THREE.SkeletonHelper(modelRoot);
+  skeletonHelper.visible = showSkel;
+  scene.add(skeletonHelper);
+
+  // main refs
+  R = {
+    chest: getBone('chest'), neck: getBone('neck'), head: getBone('head'), top: getBone('top'),
+
+    lThigh: getBone('leftThigh'), lCalf: getBone('leftCalf'), lFoot: getBone('leftFoot'), lToe: getBone('leftFootToe'),
+    rThigh: getBone('rightThigh'), rCalf: getBone('rightCalf'), rFoot: getBone('rightFoot'), rToe: getBone('rightFootToe'),
+
+    lUp: getBone('leftUpperArm'), lFore: getBone('leftForearm'), lHand: getBone('leftHand'), lHandDir: getBone('leftMiddle1'),
+    rUp: getBone('rightUpperArm'), rFore: getBone('rightForearm'), rHand: getBone('rightHand'), rHandDir: getBone('rightMiddle1'),
+
+    rHandSocket: sockets['Socket_Hand_Right'] || getBone('rightHand')
+  };
+
+  // rig debug dropdown
+  const sel = $('boneSel');
+  boneList.map(b => b.name).sort().forEach(n => {
+    const opt = document.createElement('option');
+    opt.value = n;
+    opt.textContent = n;
+    sel.appendChild(opt);
+  });
+  refreshRigUI();
+
+  camDist = Math.max(3.2, size.y * 2.3);
+
+  loaded = true;
+  $('loading').style.display = 'none';
+  buildInfo(size);
+  updateHUD();
+}
+
+function buildInfo(size) {
+  const sockNames = Object.keys(sockets);
+  const anim = gltfAnimNames.length ? gltfAnimNames.join(', ') : 'none';
+  $('infoText').textContent =
+`FILE: lana.glb (repo root)
+REPORT DATA (gltf.report):
+- glTF 2.0 binary GLB, Generator: THREE.GLTFExporter r183
+- File size: 10,164,120 bytes (~9.69 MiB), JSON 99.4 KB, buffer 9.6 MB
+- Scene counts: 1 scene, 116 nodes, 345 accessors, 345 buffer views, 0 samplers, 0 cameras
+- Geometry: 164,405 vertices, 55,655 triangles, 18 primitives
+- Bounding box (report): -0.28641, -0.012374, -0.16315  to  0.2851, 1.7155, 0.46056
+- Dimensions: 0.5715 x 1.728 x 0.6237 m | facing +Z | feet minY ~ -0.012 (auto lifted)
+- Materials: 18, Textures: 0, Skins: 1
+- Animation clips in GLB: ${anim}
+  -> IGNORED by this test. No AnimationMixer. Poses are 100% procedural (bones aimed by code).
+
+RUNTIME FOUND:
+- Bones (isBone): ${boneList.length}
+- Sockets: ${sockNames.join(', ') || 'none'}
+- Main refs: chest${R.chest?'✓':'✗'} neck${R.neck?'✓':'✗'} head${R.head?'✓':'✗'} top${R.top?'✓':'✗'}
+  lThigh${R.lThigh?'✓':'✗'} lCalf${R.lCalf?'✓':'✗'} lFoot${R.lFoot?'✓':'✗'} lToe${R.lToe?'✓':'✗'}
+  rThigh${R.rThigh?'✓':'✗'} rCalf${R.rCalf?'✓':'✗'} rFoot${R.rFoot?'✓':'✗'} rToe${R.rToe?'✓':'✗'}
+  lUp${R.lUp?'✓':'✗'} lFore${R.lFore?'✓':'✗'} lHand${R.lHand?'✓':'✗'} lHandDir${R.lHandDir?'✓':'✗'}
+  rUp${R.rUp?'✓':'✗'} rFore${R.rFore?'✓':'✗'} rHand${R.rHand?'✓':'✗'} rHandDir${R.rHandDir?'✓':'✗'}
+- Actual height: ${size.y.toFixed(3)} m
+
+CONTROLS:
+- Left joystick: chalna. Inner dashed ring ke andar = WALK, usse bahar boundary tak = RUN.
+- Right joystick: camera orbit.
+- Buttons: JUMP, CROUCH, SIT, SLEEP, TURN 180°, GUN POSE, HAND L, HAND R, FIRE.
+- FIRE: gun pose + tracer + muzzle flash + sound.
+- Top: AUTO(rotate), SKEL(skeleton), SOCK(socket markers), GRID, RIG(debug sliders), INFO, CAM(reset).
+
+NOTES:
+- 8 eye meshes are NOT skinned (no JOINTS/WEIGHTS) but are parented under head.
+- Twist bones exist (left/right UpperArmTwist, ForearmTwist, ThighTwist) - not used.
+- Finger bones exist but fingers not curled yet (use RIG debug to tune).
+- Mobile optimization later: Mesh 0 = 32,942 tris, Hair = 7,376 tris; total 55,655 tris, ~10 MB.
+`;
+}
+
+/* ---------------- pose actions ---------------- */
+function togglePose(p) {
+  if (pose === p) { pose = 'idle'; return; }
+  if (!grounded && p !== 'gun') return;
+  pose = p;
+}
+function doJump() {
+  if (!grounded) return;
+  if (['sit', 'sleep', 'crouch', 'handL', 'handR'].includes(pose)) pose = 'idle';
+  grounded = false;
+  vy = 4.8;
+  jumpY = 0.001;
+}
+function doTurn() {
+  if (!grounded || pose === 'sleep' || pose === 'sit') return;
+  facingYaw = wrapAngle(facingYaw + Math.PI);
+}
+function doFire() {
+  if (pose === 'sit' || pose === 'sleep') return;
+  pose = 'gun';
+  fireRequested = true;
+}
+
+/* ---------------- character update ---------------- */
+function updateCharacter(dt) {
+  if (!loaded || !charRoot) return;
+  time += dt;
+
+  if (fireCd > 0) fireCd = Math.max(0, fireCd - dt);
+  if (firingT > 0) firingT = Math.max(0, firingT - dt);
+
+  /* movement input relative to camera */
+  const ix = moveInput.x, iy = moveInput.y;
+  let mag = Math.min(1, Math.hypot(ix, iy));
+  if (mag < 0.08) mag = 0;
+
+  const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+  const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
+
+  let mx = rightX * ix + fwdX * (-iy);
+  let mz = rightZ * ix + fwdZ * (-iy);
+  const ml = Math.hypot(mx, mz);
+  let moving = false;
+  if (mag > 0 && ml > 1e-4) {
+    mx /= ml; mz /= ml; moving = true;
+  } else { mx = 0; mz = 0; }
+
+  if (moving && ['sit', 'sleep', 'handL', 'handR'].includes(pose)) pose = 'idle';
+
+  let targetSpeed = 0;
+  if (moving) {
+    if (pose === 'crouch') targetSpeed = 0.9;
+    else if (mag < 0.45) targetSpeed = 1.6;      // inner circle -> WALK
+    else targetSpeed = (pose === 'gun') ? 3.8 : 4.4; // outer -> RUN
+  }
+  speedCur += (targetSpeed - speedCur) * Math.min(1, dt * 7);
+  if (speedCur < 0.02) speedCur = 0;
+  const runBlend = THREE.MathUtils.clamp((speedCur - 1.6) / 2.8, 0, 1);
+
+  /* facing */
+  if (moving) {
+    const desired = Math.atan2(mx, mz);
+    let d = desired - facingYaw;
+    d = wrapAngle(d);
+    facingYaw += d * Math.min(1, dt * 12);
+  }
+
+  /* move */
+  if (speedCur > 0.01) {
+    charRoot.position.x += mx * speedCur * dt;
+    charRoot.position.z += mz * speedCur * dt;
+    const rad = Math.hypot(charRoot.position.x, charRoot.position.z);
+    if (rad > 7.5) {
+      charRoot.position.x *= 7.5 / rad;
+      charRoot.position.z *= 7.5 / rad;
+    }
+  }
+
+  /* step phase */
+  if (speedCur > 0.05) phase += dt * (4.2 + speedCur * 1.6);
+
+  /* jump physics */
+  if (!grounded) {
+    jumpY += vy * dt;
+    vy -= 14 * dt;
+    if (jumpY <= 0) { jumpY = 0; vy = 0; grounded = true; }
+  }
+
+  /* root drop / pitch targets */
+  let dropTarget = 0, pitchTarget = 0;
+  if (pose === 'crouch') { dropTarget = -0.26; }
+  else if (pose === 'sit') { dropTarget = -0.40; }
+  else if (pose === 'sleep') { dropTarget = 0.12; pitchTarget = -Math.PI / 2; }
+
+  dropCur += (dropTarget - dropCur) * Math.min(1, dt * 10);
+  pitchCur += (pitchTarget - pitchCur) * Math.min(1, dt * 9);
+
+  charRoot.position.y = dropCur + jumpY;
+  charRoot.rotation.order = 'YXZ';
+  charRoot.rotation.x = pitchCur;
+  charRoot.rotation.y = facingYaw;
+  charRoot.rotation.z = 0;
+  charQ.setFromEuler(charRoot.rotation);
+
+  /* ===== procedural pose ===== */
+  for (const b of boneList) b.quaternion.copy(baseQ.get(b));
+  charRoot.updateMatrixWorld(true);
+
+  /* chest lean + head */
+  let lean = 0.02;
+  if (pose === 'crouch') lean = 0.28;
+  else if (pose === 'sit') lean = 0.06;
+  else if (pose === 'sleep') lean = 0;
+  else if (speedCur > 0.1) lean = 0.06 + 0.14 * runBlend;
+
+  aim(R.chest, R.neck, W(0, 1, lean));
+  charRoot.updateMatrixWorld(true);
+  aim(R.head, R.top, W(0, 1, 0.03));
+
+  const air = !grounded;
+
+  /* legs */
+  const legDefs = [
+    { side: 1, ph: phase, thigh: R.lThigh, calf: R.lCalf, foot: R.lFoot, toe: R.lToe },
+    { side: -1, ph: phase + Math.PI, thigh: R.rThigh, calf: R.rCalf, foot: R.rFoot, toe: R.rToe }
+  ];
+  for (const L of legDefs) {
+    const side = L.side;
+    let tDir, sDir, fDir;
+
+    if (pose === 'sleep') {
+      tDir = [side * 0.08, -1, 0];
+      sDir = [side * 0.03, -1, 0];
+      fDir = [0, 0, 1];
+    } else if (pose === 'sit') {
+      tDir = [side * 0.08, 0.02, 1];
+      sDir = [side * 0.03, -1, 0.04];
+      fDir = [side * 0.02, -0.08, 1];
+    } else if (pose === 'crouch') {
+      const sw = speedCur > 0.05 ? Math.sin(L.ph) * 0.35 : 0;
+      tDir = [side * 0.12, -0.5, 0.86 + sw];
+      sDir = [side * 0.05, -0.92, -0.28 - sw * 0.5];
+      fDir = [side * 0.03, -0.08, 1];
+    } else if (air) {
+      tDir = [side * 0.16, -0.35, 0.93];
+      sDir = [side * 0.06, -0.8, -0.55];
+      fDir = [side * 0.02, -0.15, 1];
+    } else {
+      const legAmp = 0.45 + 0.45 * runBlend;
+      const movingLeg = speedCur > 0.05 ? 1 : 0;
+      const a = Math.sin(L.ph) * legAmp * movingLeg;
+      const k = 0.06 + legAmp * 1.25 * Math.pow(Math.max(0, Math.cos(L.ph)), 1.5) * movingLeg;
+      const sa = a - k;
+      tDir = [side * 0.05, -Math.cos(a), Math.sin(a)];
+      sDir = [side * 0.02, -Math.cos(sa), Math.sin(sa)];
+      fDir = [side * 0.02, -0.10, 1];
+    }
+    aim(L.thigh, L.calf, W(...tDir));
+    aim(L.calf, L.foot, W(...sDir));
+    aim(L.foot, L.toe, W(...fDir));
+  }
+
+  /* arms */
+  const recoil = firingT > 0 ? Math.sin(Math.PI * (1 - firingT / 0.18)) : 0;
+  const armDefs = [
+    { side: 1, ph: phase + Math.PI, up: R.lUp, fore: R.lFore, hand: R.lHand, hdir: R.lHandDir },
+    { side: -1, ph: phase, up: R.rUp, fore: R.rFore, hand: R.rHand, hdir: R.rHandDir }
+  ];
+  for (const A of armDefs) {
+    const side = A.side;
+    let u, f, h;
+
+    if (pose === 'gun') {
+      if (side < 0) { // right shooting arm
+        u = [-0.08, -0.30 + 0.22 * recoil, 1];
+        f = [0.0, 0.02 + 0.26 * recoil, 1];
+        h = [0.0, 0.03 + 0.30 * recoil, 1];
+      } else { // left support arm
+        u = [-0.45, -0.32, 0.85];
+        f = [-0.35, 0.02, 0.95];
+        h = [-0.22, 0.06, 1];
+      }
+    } else if (pose === 'handL') {
+      if (side > 0) {
+        u = [0.20, 0.95, 0.10]; f = [0.12, 1, 0.05]; h = [0.05, 1, 0.02];
+      } else {
+        u = [side * 0.18, -1, 0.02]; f = [side * 0.07, -1, 0.12]; h = [side * 0.02, -0.95, 0.3];
+      }
+    } else if (pose === 'handR') {
+      if (side < 0) {
+        u = [-0.20, 0.95, 0.10]; f = [-0.12, 1, 0.05]; h = [-0.05, 1, 0.02];
+      } else {
+        u = [side * 0.18, -1, 0.02]; f = [side * 0.07, -1, 0.12]; h = [side * 0.02, -0.95, 0.3];
+      }
+    } else if (pose === 'sit') {
+      u = [side * 0.15, -0.75, 0.45];
+      f = [side * 0.05, -0.6, 0.75];
+      h = [side * 0.02, -0.55, 0.8];
+    } else if (pose === 'sleep') {
+      u = [side * 0.22, -1, 0.05];
+      f = [side * 0.16, -1, 0.03];
+      h = [side * 0.10, -1, 0.02];
+    } else if (pose === 'crouch') {
+      u = [side * 0.25, -0.65, 0.5];
+      f = [side * 0.10, -0.55, 0.8];
+      h = [side * 0.05, -0.4, 0.9];
+    } else if (air) {
+      u = [side * 0.6, -0.5, 0.25];
+      f = [side * 0.45, -0.7, 0.4];
+      h = [side * 0.35, -0.8, 0.45];
+    } else {
+      const armAmp = (0.32 + 0.28 * runBlend) * (speedCur > 0.05 ? 1 : 0);
+      const a = Math.sin(A.ph) * armAmp + (speedCur > 0.05 ? 0 : Math.sin(time * 1.6) * 0.03);
+      u = [side * 0.18, -Math.cos(a), Math.sin(a) * 0.9];
+      f = [side * 0.07, -Math.cos(a + 0.35), Math.sin(a + 0.35)];
+      h = [side * 0.02, -0.95, 0.3 + Math.sin(a + 0.35) * 0.5];
+    }
+
+    aim(A.up, A.fore, W(...u));
+    aim(A.fore, A.hand, W(...f));
+    aim(A.hand, A.hdir, W(...h));
+  }
+
+  /* debug offsets applied AFTER pose */
+  for (const name in debugOffsets) {
+    const o = debugOffsets[name];
+    if (!o) continue;
+    const x = +o.x || 0, y = +o.y || 0, z = +o.z || 0;
+    if (!x && !y && !z) continue;
+    const b = getBone(name);
+    if (!b) continue;
+    _eDbg.set(x * Math.PI / 180, y * Math.PI / 180, z * Math.PI / 180, 'XYZ');
+    _qA.setFromEuler(_eDbg);
+    b.quaternion.multiply(_qA);
+  }
+
+  charRoot.updateMatrixWorld(true);
+
+  /* firing spawn (uses updated matrices) */
+  if (fireRequested) {
+    fireRequested = false;
+    if (fireCd <= 0 && pose === 'gun') {
+      fireCd = 0.15;
+      firingT = 0.18;
+      spawnShot();
+      playShot();
+    }
+  }
+}
+
+/* ---------------- shot effects ---------------- */
+function spawnShot() {
+  const hand = R.rHandSocket || R.rHand;
+  if (!hand) return;
+  const hp = new THREE.Vector3();
+  hand.getWorldPosition(hp);
+
+  const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(charQ).normalize();
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(charQ).normalize();
+
+  const muzzle = hp.clone().addScaledVector(fwd, 0.42).addScaledVector(up, 0.04);
+  const end = muzzle.clone().addScaledVector(fwd, 8);
+  const len = muzzle.distanceTo(end);
+
+  const tGeo = new THREE.BoxGeometry(0.018, 0.018, 1);
+  const tMat = new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.95 });
+  const tracer = new THREE.Mesh(tGeo, tMat);
+  tracer.position.copy(muzzle).add(end).multiplyScalar(0.5);
+  tracer.scale.z = len;
+  tracer.lookAt(end);
+  scene.add(tracer);
+  effects.push({ obj: tracer, ttl: 0.09, max: 0.09 });
+
+  const fGeo = new THREE.SphereGeometry(0.07, 8, 8);
+  const fMat = new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: 1 });
+  const flash = new THREE.Mesh(fGeo, fMat);
+  flash.position.copy(muzzle);
+  scene.add(flash);
+  effects.push({ obj: flash, ttl: 0.06, max: 0.06 });
+}
+
+function updateEffects(dt) {
+  for (const e of effects) {
+    e.ttl -= dt;
+    if (e.obj.material) e.obj.material.opacity = Math.max(0, e.ttl / e.max);
+  }
+  for (let i = effects.length - 1; i >= 0; i--) {
+    if (effects[i].ttl <= 0) {
+      const o = effects[i].obj;
+      scene.remove(o);
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) o.material.dispose();
+      effects.splice(i, 1);
+    }
+  }
+}
+
+/* ---------------- camera ---------------- */
+function updateCamera(dt) {
+  if (lookInput.mag > 0.05) {
+    camYaw += lookInput.x * 2.6 * dt;
+    camPitch -= lookInput.y * 2.0 * dt;
+    camPitch = THREE.MathUtils.clamp(camPitch, 0.05, 1.25);
+  }
+  if (autoRotate) camYaw += 0.55 * dt;
+
+  const cx = charRoot ? charRoot.position.x : 0;
+  const cz = charRoot ? charRoot.position.z : 0;
+  const baseDrop = charRoot ? (charRoot.position.y - jumpY) : 0;
+  const ty = baseDrop + (pose === 'sleep' ? 0.35 : 0.95);
+
+  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  camera.position.set(
+    cx + Math.sin(camYaw) * cp * camDist,
+    ty + sp * camDist,
+    cz + Math.cos(camYaw) * cp * camDist
+  );
+  camera.lookAt(cx, ty, cz);
+}
+
+/* ---------------- HUD ---------------- */
+let hudTimer = 0;
+const poseBtnMap = { bCrouch: 'crouch', bSit: 'sit', bSleep: 'sleep', bGun: 'gun', bHandL: 'handL', bHandR: 'handR' };
+function updateHUD() {
+  const s = `POSE: ${pose.toUpperCase()} | SPD: ${speedCur.toFixed(1)} m/s | ${grounded ? 'GROUND' : 'AIR'}`;
+  $('status').textContent = s;
+  for (const id in poseBtnMap) {
+    $(id).classList.toggle('on', pose === poseBtnMap[id]);
+  }
+}
+
+/* ---------------- joysticks ---------------- */
+function setupJoystick(el, cb) {
+  const knob = el.querySelector('.knob');
+  let pid = null, cx = 0, cy = 0, R = 1;
+
+  function move(e) {
+    let dx = e.clientX - cx, dy = e.clientY - cy;
+    const len = Math.hypot(dx, dy);
+    if (len > R) { dx = dx / len * R; dy = dy / len * R; }
+    knob.style.transform = `translate(-50%,-50%) translate(${dx}px, ${dy}px)`;
+    cb(dx / R, dy / R, Math.min(1, Math.hypot(dx, dy) / R));
+  }
+
+  el.addEventListener('pointerdown', e => {
+    if (pid !== null) return;
+    e.preventDefault();
+    ensureAudio();
+    pid = e.pointerId;
+    try { el.setPointerCapture(pid); } catch (err) {}
+    const r = el.getBoundingClientRect();
+    cx = r.left + r.width / 2;
+    cy = r.top + r.height / 2;
+    R = r.width / 2;
+    el.classList.add('active');
+    move(e);
+  });
+
+  el.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid) return;
+    e.preventDefault();
+    move(e);
+  });
+
+  function end(e) {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    el.classList.remove('active');
+    knob.style.transform = 'translate(-50%,-50%)';
+    cb(0, 0, 0);
+  }
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+
+setupJoystick($('joyL'), (x, y, m) => { moveInput.x = x; moveInput.y = y; moveInput.mag = m; });
+setupJoystick($('joyR'), (x, y, m) => { lookInput.x = x; lookInput.y = y; lookInput.mag = m; });
+
+/* ---------------- buttons ---------------- */
+function bindAction(id, fn) {
+  $(id).addEventListener('pointerdown', e => {
+    e.preventDefault();
+    ensureAudio();
+    fn();
+  });
+}
+
+bindAction('bJump', doJump);
+bindAction('bCrouch', () => togglePose('crouch'));
+bindAction('bSit', () => togglePose('sit'));
+bindAction('bSleep', () => togglePose('sleep'));
+bindAction('bTurn', doTurn);
+bindAction('bGun', () => togglePose('gun'));
+bindAction('bHandL', () => togglePose('handL'));
+bindAction('bHandR', () => togglePose('handR'));
+bindAction('bFire', doFire);
+
+/* top toggles */
+function bindToggle(id, initial, fn) {
+  const el = $(id);
+  let on = initial;
+  el.classList.toggle('on', on);
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    ensureAudio();
+    on = !on;
+    el.classList.toggle('on', on);
+    fn(on);
+  });
+}
+
+bindToggle('tAuto', false, v => { autoRotate = v; });
+bindToggle('tSkel', false, v => { showSkel = v; if (skeletonHelper) skeletonHelper.visible = v; });
+bindToggle('tSock', false, v => { showSock = v; socketMarkers.forEach(m => m.visible = v); });
+bindToggle('tGrid', true, v => { showGrid = v; grid.visible = v; axes.visible = v; });
+bindToggle('tRig', false, v => {
+  $('rigPanel').classList.toggle('show', v);
+  if (v) refreshRigUI();
+});
+bindToggle('tInfo', false, v => { $('infoPanel').classList.toggle('show', v); });
+
+$('tCam').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  ensureAudio();
+  camYaw = 0; camPitch = 0.32; camDist = 3.9;
+});
+
+$('infoClose').addEventListener('pointerdown', e => { e.preventDefault(); $('infoPanel').classList.remove('show'); $('tInfo').classList.remove('on'); });
+$('rigClose').addEventListener('pointerdown', e => { e.preventDefault(); $('rigPanel').classList.remove('show'); $('tRig').classList.remove('on'); });
+
+/* ---------------- rig debug panel ---------------- */
+const boneSel = $('boneSel');
+const rx = $('rx'), ry = $('ry'), rz = $('rz');
+const vx = $('vx'), vyEl = $('vy'), vz = $('vz');
+
+function saveDebug() {
+  try { localStorage.setItem('lana_debug_offsets', JSON.stringify(debugOffsets)); } catch (e) {}
+}
+function refreshRigUI() {
+  const name = boneSel.value;
+  const o = (name && debugOffsets[name]) || { x: 0, y: 0, z: 0 };
+  rx.value = o.x || 0; ry.value = o.y || 0; rz.value = o.z || 0;
+  vx.textContent = o.x || 0; vyEl.textContent = o.y || 0; vz.textContent = o.z || 0;
+}
+boneSel.addEventListener('change', refreshRigUI);
+
+function onSlider() {
+  const name = boneSel.value;
+  if (!name) return;
+  const o = { x: +rx.value, y: +ry.value, z: +rz.value };
+  if (o.x || o.y || o.z) debugOffsets[name] = o; else delete debugOffsets[name];
+  vx.textContent = o.x; vyEl.textContent = o.y; vz.textContent = o.z;
+  saveDebug();
+}
+rx.addEventListener('input', onSlider);
+ry.addEventListener('input', onSlider);
+rz.addEventListener('input', onSlider);
+
+$('rReset').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const name = boneSel.value;
+  if (name) delete debugOffsets[name];
+  saveDebug();
+  refreshRigUI();
+});
+$('rClear').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  debugOffsets = {};
+  saveDebug();
+  refreshRigUI();
+});
+$('rCopy').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const txt = JSON.stringify(debugOffsets, null, 2);
+  console.log('DEBUG OFFSETS JSON:', txt);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      $('status').textContent = 'DEBUG JSON copied to clipboard ✓';
+    }).catch(() => { window.prompt('Copy JSON:', txt); });
+  } else {
+    window.prompt('Copy JSON:', txt);
+  }
+});
+
+/* ---------------- resize / loop ---------------- */
+function onResize() {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+
+window.addEventListener('pointerdown', ensureAudio, { passive: true });
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+let last = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+
+  if (loaded) updateCharacter(dt);
+  updateEffects(dt);
+  updateCamera(dt);
+
+  hudTimer += dt;
+  if (hudTimer > 0.12) {
+    hudTimer = 0;
+    updateHUD();
+  }
+
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

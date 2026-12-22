@@ -24,22 +24,22 @@
     #rotateHint{display:flex;}
   }
 
-  #topbar{position:fixed;top:8px;left:8px;right:8px;z-index:10;display:flex;
-    justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;}
-  #status{font-size:10px;color:#bfe;background:rgba(0,0,0,.5);padding:6px 8px;
-    border-radius:8px;max-width:44vw;line-height:1.35;pointer-events:none;}
-  #toggles{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;}
-  .tbtn{font-size:10px;font-weight:700;padding:6px 7px;border-radius:7px;
-    background:rgba(10,25,18,.82);border:1px solid #2a5a3a;color:#bfe;
-    pointer-events:auto;touch-action:none;}
+  #topbar{position:fixed;top:6px;left:6px;right:6px;z-index:20;display:flex;
+    justify-content:space-between;align-items:flex-start;gap:4px;pointer-events:none;}
+  #status{font-size:9.5px;color:#bfe;background:rgba(0,0,0,.55);padding:5px 7px;
+    border-radius:7px;max-width:38vw;line-height:1.3;pointer-events:none;}
+  #toggles{display:flex;gap:3px;flex-wrap:nowrap;justify-content:flex-end;pointer-events:auto;}
+  .tbtn{font-size:9px;font-weight:700;padding:5px 6px;border-radius:6px;
+    background:rgba(10,25,18,.85);border:1px solid #2a5a3a;color:#bfe;
+    pointer-events:auto;touch-action:none;white-space:nowrap;}
   .tbtn.on{background:#1f5a35;border-color:#6f9;color:#fff;}
 
-  .joy{position:fixed;bottom:12px;width:140px;height:140px;border-radius:50%;
-    background:rgba(10,25,18,.35);border:2px solid rgba(90,255,170,.35);
+  .joy{position:fixed;bottom:10px;width:132px;height:132px;border-radius:50%;
+    background:rgba(10,25,18,.32);border:2px solid rgba(90,255,170,.35);
     z-index:11;touch-action:none;}
-  #joyL{left:14px;}
-  #joyR{right:14px;border-color:rgba(100,170,255,.4);}
-  .joy .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+  #joyL{left:10px;}
+  #joyR{right:10px;border-color:rgba(100,170,255,.4);}
+  .joy .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
     background:rgba(120,255,180,.55);border:2px solid #bff;
     transform:translate(-50%,-50%);pointer-events:none;
     box-shadow:0 0 12px rgba(90,255,170,.4);}
@@ -49,10 +49,11 @@
     transform:translate(-50%,-50%);border:1px dashed rgba(255,255,255,.4);
     border-radius:50%;pointer-events:none;}
 
-  #actions{position:fixed;right:10px;bottom:158px;z-index:12;display:grid;
-    grid-template-columns:repeat(3,58px);gap:5px;pointer-events:auto;}
-  .act{height:42px;border-radius:9px;background:rgba(15,25,18,.85);
-    border:1px solid #3a6a4a;color:#d8ffe2;font-size:9.5px;font-weight:700;
+  /* right joystick ke left me compact 3x3 buttons (no top overlap) */
+  #actions{position:fixed;right:150px;bottom:10px;z-index:12;display:grid;
+    grid-template-columns:repeat(3,50px);gap:4px;pointer-events:auto;}
+  .act{height:36px;border-radius:7px;background:rgba(15,25,18,.86);
+    border:1px solid #3a6a4a;color:#d8ffe2;font-size:8.5px;font-weight:700;
     display:flex;align-items:center;justify-content:center;text-align:center;
     line-height:1.05;padding:2px;touch-action:none;}
   .act.red{background:rgba(90,20,20,.88);border-color:#e66;}
@@ -65,7 +66,7 @@
   .panel.show{display:block;}
   #infoPanel{left:50%;top:50%;transform:translate(-50%,-50%);
     width:min(92vw,640px);max-height:84vh;overflow:auto;}
-  #rigPanel{left:10px;top:64px;width:min(88vw,310px);max-height:80vh;overflow:auto;}
+  #rigPanel{left:8px;top:54px;width:min(86vw,300px);max-height:78vh;overflow:auto;}
   .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
   .prow b{color:#9fe;font-size:12px;}
   .pclose{width:26px;height:26px;border-radius:6px;border:1px solid #a55;
@@ -131,7 +132,7 @@
     <button class="pbtn" id="rCopy">Copy JSON</button>
     <button class="pbtn" id="rClear">Clear All</button>
   </div>
-  <div class="small">Procedural pose ke BAAD extra local rotation (degrees). Fingers/head/spine fine-tune ke liye. Copy JSON karke bhej dena.</div>
+  <div class="small">Procedural pose ke BAAD extra local rotation (degrees). Fingers/head/hand fine-tune ke liye. Copy JSON karke bhej dena.</div>
 </div>
 
 <script type="importmap">
@@ -163,13 +164,12 @@ camera.position.set(0, 1.25, 3.9);
 camera.lookAt(0, 0.95, 0);
 
 /* lights */
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x233322, 1.5);
-scene.add(hemi);
-const dl = new THREE.DirectionalLight(0xffffff, 2.4);
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+scene.add(new THREE.HemisphereLight(0xd6ecff, 0x243626, 1.45));
+const dl = new THREE.DirectionalLight(0xffffff, 2.3);
 dl.position.set(3, 6, 4);
 scene.add(dl);
-const dl2 = new THREE.DirectionalLight(0x88aaff, 0.9);
+const dl2 = new THREE.DirectionalLight(0x88aaff, 0.8);
 dl2.position.set(-4, 2, -3);
 scene.add(dl2);
 
@@ -199,11 +199,13 @@ let gltfAnimNames = [];
 const bones = {};
 const boneByLower = {};
 let boneList = [];
-const baseQ = new Map();
+let orderedBones = [];
 const sockets = {};
 let socketMarkers = [];
 
 let R = {};
+let baseArmZL = -Math.PI / 2;
+let baseArmZR = Math.PI / 2;
 
 let debugOffsets = {};
 try { debugOffsets = JSON.parse(localStorage.getItem('lana_debug_offsets') || '{}') || {}; }
@@ -231,11 +233,17 @@ let time = 0;
 
 const effects = [];
 
-/* ---------------- math helpers ---------------- */
+/* ---------------- reusable math objects ---------------- */
 const charQ = new THREE.Quaternion();
-function W(x, y, z) {
-  return new THREE.Vector3(x, y, z).normalize().applyQuaternion(charQ);
-}
+const _euler = new THREE.Euler();
+const _qLocal = new THREE.Quaternion();
+const _qTmp1 = new THREE.Quaternion();
+const _qTmp2 = new THREE.Quaternion();
+const _IDENT_Q = new THREE.Quaternion();
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _v3 = new THREE.Vector3();
+
 function wrapAngle(a) {
   while (a > Math.PI) a -= Math.PI * 2;
   while (a < -Math.PI) a += Math.PI * 2;
@@ -245,53 +253,8 @@ function getBone(n) {
   if (!n) return null;
   return bones[n] || boneByLower[String(n).toLowerCase()] || null;
 }
-function pickChild(bone, pref) {
-  if (pref && pref.parent === bone) return pref;
-  for (const c of bone.children) if (c.isBone) return c;
-  for (const c of bone.children) return c;
-  return null;
-}
 
-/* ---------------- aim / procedural rig math ---------------- */
-const _vA = new THREE.Vector3();
-const _vB = new THREE.Vector3();
-const _vC = new THREE.Vector3();
-const _vP = new THREE.Vector3();
-const _vS = new THREE.Vector3();
-const _qA = new THREE.Quaternion();
-const _qB = new THREE.Quaternion();
-const _qC = new THREE.Quaternion();
-const _eDbg = new THREE.Euler();
-
-function aim(bone, childPref, targetWorld) {
-  if (!bone || !bone.parent) return;
-  const ch = (childPref && childPref.parent === bone) ? childPref : pickChild(bone, childPref);
-  if (!ch) return;
-
-  // bone matrixWorld from parent current + bone local
-  bone.updateMatrix();
-  bone.matrixWorld.multiplyMatrices(bone.parent.matrixWorld, bone.matrix);
-
-  _vA.setFromMatrixPosition(bone.matrixWorld);
-  _vB.copy(ch.position).applyMatrix4(bone.matrixWorld).sub(_vA);
-  if (_vB.lengthSq() < 1e-10) return;
-  _vB.normalize();
-  _vC.copy(targetWorld).normalize();
-
-  _qA.setFromUnitVectors(_vB, _vC);
-
-  bone.matrixWorld.decompose(_vP, _qB, _vS);        // current world quat
-  bone.parent.matrixWorld.decompose(_vP, _qC, _vS); // parent world quat
-
-  _qB.premultiply(_qA);                             // newWorld = delta * worldQ
-  _qC.invert().multiply(_qB);                       // local = invParent * newWorld
-
-  bone.quaternion.copy(_qC);
-  bone.updateMatrix();
-  bone.matrixWorld.multiplyMatrices(bone.parent.matrixWorld, bone.matrix);
-}
-
-/* ---------------- audio (synthetic gun sound) ---------------- */
+/* ---------------- audio ---------------- */
 let actx = null;
 function ensureAudio() {
   if (!actx) {
@@ -334,7 +297,13 @@ function onError(err) {
   const el = $('loading');
   el.style.display = 'flex';
   el.innerHTML = 'lana.glb load nahi hua 😕' +
-    '<small>lana.glb ko index.html ke SAME folder me rakho. File ko GitHub Pages / http server se kholo (file:// se GLB fetch block hota hai).</small>';
+    '<small>lana.glb ko index.html ke SAME folder me rakho. GitHub Pages / http server se kholo.</small>';
+}
+
+function captureRest(node, parentRelQ) {
+  node.userData.restRelCharQ = parentRelQ.clone().multiply(node.quaternion);
+  if (node.isBone) orderedBones.push(node);
+  for (const c of node.children) captureRest(c, node.userData.restRelCharQ);
 }
 
 function onLoaded(gltf) {
@@ -346,12 +315,19 @@ function onLoaded(gltf) {
       bones[o.name] = o;
       boneByLower[o.name.toLowerCase()] = o;
       boneList.push(o);
+      o.userData._absDq = new THREE.Quaternion();
+      o.userData._curRel = new THREE.Quaternion();
     }
     if (o.name && o.name.startsWith('Socket_')) sockets[o.name] = o;
     if (o.isMesh) o.frustumCulled = false;
   });
 
-  boneList.forEach(b => baseQ.set(b, b.quaternion.clone()));
+  // rest orientation relative to charRoot (charRoot identity now)
+  orderedBones = [];
+  captureRest(modelRoot, _IDENT_Q);
+
+  // base local quats
+  for (const b of boneList) b.userData.baseQ = b.quaternion.clone();
 
   // socket markers
   for (const n in sockets) {
@@ -374,23 +350,40 @@ function onLoaded(gltf) {
   charRoot.rotation.order = 'YXZ';
   charRoot.add(modelRoot);
   scene.add(charRoot);
+  charRoot.updateMatrixWorld(true);
 
   skeletonHelper = new THREE.SkeletonHelper(modelRoot);
   skeletonHelper.visible = showSkel;
   scene.add(skeletonHelper);
 
-  // main refs
   R = {
-    chest: getBone('chest'), neck: getBone('neck'), head: getBone('head'), top: getBone('top'),
+    waist: getBone('waist'),
+    chest: getBone('chest'),
+    neck: getBone('neck'),
+    head: getBone('head'),
+    top: getBone('top'),
 
     lThigh: getBone('leftThigh'), lCalf: getBone('leftCalf'), lFoot: getBone('leftFoot'), lToe: getBone('leftFootToe'),
     rThigh: getBone('rightThigh'), rCalf: getBone('rightCalf'), rFoot: getBone('rightFoot'), rToe: getBone('rightFootToe'),
 
-    lUp: getBone('leftUpperArm'), lFore: getBone('leftForearm'), lHand: getBone('leftHand'), lHandDir: getBone('leftMiddle1'),
-    rUp: getBone('rightUpperArm'), rFore: getBone('rightForearm'), rHand: getBone('rightHand'), rHandDir: getBone('rightMiddle1'),
+    lUp: getBone('leftUpperArm'), lFore: getBone('leftForearm'), lHand: getBone('leftHand'),
+    rUp: getBone('rightUpperArm'), rFore: getBone('rightForearm'), rHand: getBone('rightHand'),
 
     rHandSocket: sockets['Socket_Hand_Right'] || getBone('rightHand')
   };
+
+  // auto-detect rest arm direction to handle T-pose / A-pose cleanly
+  if (R.lUp && R.lFore && R.rUp && R.rFore) {
+    R.lUp.getWorldPosition(_v1);
+    R.lFore.getWorldPosition(_v2);
+    const dl = _v3.copy(_v2).sub(_v1).normalize();
+    baseArmZL = wrapAngle(-Math.PI / 2 - Math.atan2(dl.y, dl.x));
+
+    R.rUp.getWorldPosition(_v1);
+    R.rFore.getWorldPosition(_v2);
+    const dr = _v3.copy(_v2).sub(_v1).normalize();
+    baseArmZR = wrapAngle(-Math.PI / 2 - Math.atan2(dr.y, dr.x));
+  }
 
   // rig debug dropdown
   const sel = $('boneSel');
@@ -402,7 +395,7 @@ function onLoaded(gltf) {
   });
   refreshRigUI();
 
-  camDist = Math.max(3.2, size.y * 2.3);
+  camDist = Math.max(3.3, size.y * 2.2);
 
   loaded = true;
   $('loading').style.display = 'none';
@@ -420,34 +413,29 @@ REPORT DATA (gltf.report):
 - File size: 10,164,120 bytes (~9.69 MiB), JSON 99.4 KB, buffer 9.6 MB
 - Scene counts: 1 scene, 116 nodes, 345 accessors, 345 buffer views, 0 samplers, 0 cameras
 - Geometry: 164,405 vertices, 55,655 triangles, 18 primitives
-- Bounding box (report): -0.28641, -0.012374, -0.16315  to  0.2851, 1.7155, 0.46056
+- Bounding box: -0.28641, -0.012374, -0.16315 to 0.2851, 1.7155, 0.46056
 - Dimensions: 0.5715 x 1.728 x 0.6237 m | facing +Z | feet minY ~ -0.012 (auto lifted)
 - Materials: 18, Textures: 0, Skins: 1
-- Animation clips in GLB: ${anim}
-  -> IGNORED by this test. No AnimationMixer. Poses are 100% procedural (bones aimed by code).
+- Animation clips in GLB: ${anim} -> IGNORED by this test. No AnimationMixer.
 
 RUNTIME FOUND:
-- Bones (isBone): ${boneList.length}
-- Sockets: ${sockNames.join(', ') || 'none'}
-- Main refs: chest${R.chest?'✓':'✗'} neck${R.neck?'✓':'✗'} head${R.head?'✓':'✗'} top${R.top?'✓':'✗'}
-  lThigh${R.lThigh?'✓':'✗'} lCalf${R.lCalf?'✓':'✗'} lFoot${R.lFoot?'✓':'✗'} lToe${R.lToe?'✓':'✗'}
-  rThigh${R.rThigh?'✓':'✗'} rCalf${R.rCalf?'✓':'✗'} rFoot${R.rFoot?'✓':'✗'} rToe${R.rToe?'✓':'✗'}
-  lUp${R.lUp?'✓':'✗'} lFore${R.lFore?'✓':'✗'} lHand${R.lHand?'✓':'✗'} lHandDir${R.lHandDir?'✓':'✗'}
-  rUp${R.rUp?'✓':'✗'} rFore${R.rFore?'✓':'✗'} rHand${R.rHand?'✓':'✗'} rHandDir${R.rHandDir?'✓':'✗'}
+- Bones: ${boneList.length} | Sockets: ${sockNames.join(', ') || 'none'}
+- Rest arm Z offsets: L=${baseArmZL.toFixed(2)} rad, R=${baseArmZR.toFixed(2)} rad
 - Actual height: ${size.y.toFixed(3)} m
 
+POSE SYSTEM (FIXED):
+- Rest pose (baseQ) + explicit character-space delta rotations.
+- NO setFromUnitVectors / NO pickChild (fixes 180° upper-body flip & zombie limb roll).
+- Spine/head: small lean/twist/nod deltas only.
+- Legs: hip X swing + knee X bend + foot counter-pitch (toes forward).
+- Arms: Z adduction (auto T/A-pose) -> X swing -> Y inward for gun/hand-up.
+
 CONTROLS:
-- Left joystick: chalna. Inner dashed ring ke andar = WALK, usse bahar boundary tak = RUN.
+- Left joystick: inner dashed circle = WALK, beyond to boundary = RUN.
 - Right joystick: camera orbit.
 - Buttons: JUMP, CROUCH, SIT, SLEEP, TURN 180°, GUN POSE, HAND L, HAND R, FIRE.
-- FIRE: gun pose + tracer + muzzle flash + sound.
-- Top: AUTO(rotate), SKEL(skeleton), SOCK(socket markers), GRID, RIG(debug sliders), INFO, CAM(reset).
-
-NOTES:
-- 8 eye meshes are NOT skinned (no JOINTS/WEIGHTS) but are parented under head.
-- Twist bones exist (left/right UpperArmTwist, ForearmTwist, ThighTwist) - not used.
-- Finger bones exist but fingers not curled yet (use RIG debug to tune).
-- Mobile optimization later: Mesh 0 = 32,942 tris, Hair = 7,376 tris; total 55,655 tris, ~10 MB.
+- Top toggles: AUTO, SKEL, SOCK, GRID, RIG, INFO, CAM.
+- RIG panel: select bone, adjust X/Y/Z local extra rotation, Copy JSON to share fine-tune.
 `;
 }
 
@@ -472,6 +460,254 @@ function doFire() {
   if (pose === 'sit' || pose === 'sleep') return;
   pose = 'gun';
   fireRequested = true;
+}
+
+/* ---------------- procedural pose application ---------------- */
+/* helper: set local delta from character-space Euler (radians) */
+function setLocalDelta(rx, ry, rz) {
+  _euler.set(rx, ry, rz, 'YXZ');
+  _qLocal.setFromEuler(_euler);
+}
+
+function applyPoseSystem(dt, runBlend, air) {
+  if (!orderedBones.length) return;
+
+  const moving = speedCur > 0.05;
+  const recoil = firingT > 0 ? Math.sin(Math.PI * (1 - firingT / 0.18)) : 0;
+  const breathe = Math.sin(time * 1.7) * 0.015;
+
+  // per-frame role deltas
+  let waistX = 0, waistY = 0, waistZ = 0;
+  let chestX = 0, chestY = 0, chestZ = 0;
+  let neckX = 0, neckY = 0, headX = 0, headY = 0, headZ = 0;
+
+  let lThighX = 0, lThighY = 0, lThighZ = 0;
+  let lCalfX = 0, lFootX = 0;
+  let rThighX = 0, rThighY = 0, rThighZ = 0;
+  let rCalfX = 0, rFootX = 0;
+
+  let lArmX = 0, lArmY = 0, lArmZ = baseArmZL;
+  let lForeX = -0.22, lHandX = 0, lHandZ = 0;
+  let rArmX = 0, rArmY = 0, rArmZ = baseArmZR;
+  let rForeX = -0.22, rHandX = 0, rHandZ = 0;
+
+  /* ---- torso / head ---- */
+  let lean = 0.03 + breathe * 0.5;
+  if (pose === 'crouch') lean = 0.26;
+  else if (pose === 'sit') lean = 0.06;
+  else if (pose === 'sleep') lean = 0.0;
+  else if (pose === 'gun') lean = 0.07;
+  else if (moving) lean = 0.05 + 0.15 * runBlend;
+
+  let twist = 0;
+  if (moving && !['sit', 'sleep', 'gun', 'handL', 'handR', 'crouch'].includes(pose)) {
+    twist = -Math.sin(phase) * (0.06 + 0.06 * runBlend);
+  }
+
+  waistX = lean * 0.35;
+  chestX = lean * 0.65;
+  waistY = twist * 0.35;
+  chestY = twist * 0.65;
+
+  let lookX = 0.02;
+  if (pose === 'crouch') lookX = -0.12;
+  else if (pose === 'sleep') lookX = 0;
+  headX = lookX - lean * 0.45;
+  headY = -twist * 0.55;
+  neckX = -lean * 0.15;
+
+  /* ---- legs ---- */
+  if (pose === 'sleep') {
+    lThighX = 0; rThighX = 0;
+    lThighZ = 0.08; rThighZ = -0.08;
+    lCalfX = 0.08; rCalfX = 0.08;
+    lFootX = -0.08; rFootX = -0.08;
+  } else if (pose === 'sit') {
+    const sitHip = -1.42;
+    const sitKnee = 1.38;
+    lThighX = sitHip; rThighX = sitHip;
+    lThighZ = 0.10; rThighZ = -0.10;
+    lCalfX = sitKnee; rCalfX = sitKnee;
+    lFootX = -(sitHip + sitKnee); // 0.04, foot stays level
+    rFootX = -(sitHip + sitKnee);
+  } else if (pose === 'crouch') {
+    const sw = moving ? Math.sin(phase) * 0.25 : 0;
+    lThighX = -0.85 - sw; rThighX = -0.85 + sw;
+    lThighZ = 0.12; rThighZ = -0.12;
+    lCalfX = 1.20; rCalfX = 1.20;
+    lFootX = -(-0.85 + 1.20); // -0.35
+    rFootX = -(-0.85 + 1.20);
+  } else if (air) {
+    lThighX = -0.42; rThighX = -0.35;
+    lThighZ = 0.06; rThighZ = -0.06;
+    lCalfX = 0.85; rCalfX = 0.75;
+    lFootX = -(-0.42 + 0.85); // -0.43
+    rFootX = -(-0.35 + 0.75);
+  } else {
+    // idle / walk / run
+    const legAmp = (moving ? (0.42 + 0.42 * runBlend) : 0);
+    const lPh = phase;
+    const rPh = phase + Math.PI;
+
+    const la = Math.sin(lPh) * legAmp;
+    const ra = Math.sin(rPh) * legAmp;
+
+    const lK = moving ? (0.06 + (0.22 + 0.45 * runBlend) * Math.pow(Math.max(0, Math.cos(lPh)), 1.5)) : 0.04;
+    const rK = moving ? (0.06 + (0.22 + 0.45 * runBlend) * Math.pow(Math.max(0, Math.cos(rPh)), 1.5)) : 0.04;
+
+    lThighX = -la; rThighX = -ra;
+    lThighZ = 0.04; rThighZ = -0.04; // slight natural stance
+    lCalfX = lK; rCalfX = rK;
+    lFootX = la - lK; // keep foot level
+    rFootX = ra - rK;
+  }
+
+  /* ---- arms ---- */
+  const armOutIdle = 0.05; // tiny outward so arms don't clip hips
+
+  if (pose === 'gun') {
+    // right shooting arm
+    rArmZ = baseArmZR + 0.08;
+    rArmX = -1.42 + 0.16 * recoil;
+    rArmY = 0.30; // inward (+Y turns +Z toward +X)
+    rForeX = -0.14 + 0.22 * recoil;
+    rHandX = 0.04 + 0.20 * recoil;
+
+    // left support arm
+    lArmZ = baseArmZL + 0.06;
+    lArmX = -1.34 + 0.10 * recoil;
+    lArmY = -0.34; // inward (-Y turns +Z toward -X)
+    lForeX = -0.30 + 0.10 * recoil;
+    lHandX = 0.02;
+  } else if (pose === 'handL') {
+    // left arm raised up/out
+    lArmZ = baseArmZL + 2.30;
+    lArmX = -0.18;
+    lArmY = 0.0;
+    lForeX = -0.35;
+
+    // right arm idle
+    rArmZ = baseArmZR - armOutIdle;
+    rArmX = 0.02 + breathe;
+    rForeX = -0.22;
+  } else if (pose === 'handR') {
+    // right arm raised up/out
+    rArmZ = baseArmZR - 2.30;
+    rArmX = -0.18;
+    rArmY = 0.0;
+    rForeX = -0.35;
+
+    // left arm idle
+    lArmZ = baseArmZL + armOutIdle;
+    lArmX = 0.02 + breathe;
+    lForeX = -0.22;
+  } else if (pose === 'sit') {
+    lArmZ = baseArmZL + 0.12;
+    rArmZ = baseArmZR - 0.12;
+    lArmX = -0.42; rArmX = -0.42;
+    lArmY = -0.05; rArmY = 0.05;
+    lForeX = -0.52; rForeX = -0.52;
+  } else if (pose === 'sleep') {
+    lArmZ = baseArmZL + 0.16;
+    rArmZ = baseArmZR - 0.16;
+    lArmX = 0.02; rArmX = 0.02;
+    lForeX = -0.10; rForeX = -0.10;
+  } else if (pose === 'crouch') {
+    const sw = moving ? Math.sin(phase) * 0.15 : 0;
+    lArmZ = baseArmZL + 0.12;
+    rArmZ = baseArmZR - 0.12;
+    lArmX = -0.42 + sw;
+    rArmX = -0.42 - sw;
+    lForeX = -0.68; rForeX = -0.68;
+  } else if (air) {
+    lArmZ = baseArmZL + 0.75;
+    rArmZ = baseArmZR - 0.75;
+    lArmX = -0.22; rArmX = -0.22;
+    lForeX = -0.45; rForeX = -0.45;
+  } else {
+    // idle / walk / run
+    const armAmp = moving ? (0.32 + 0.32 * runBlend) : 0;
+    // left arm opposite to left leg: left leg forward when sin(phase)>0 (thighX negative)
+    // -> left arm should go backward (+X) when sin(phase)>0
+    const lSw = Math.sin(phase) * armAmp;
+    const rSw = Math.sin(phase + Math.PI) * armAmp;
+
+    lArmZ = baseArmZL + armOutIdle;
+    rArmZ = baseArmZR - armOutIdle;
+
+    lArmX = lSw + (moving ? 0 : Math.sin(time * 1.7) * 0.02);
+    rArmX = rSw + (moving ? 0 : -Math.sin(time * 1.7) * 0.02);
+
+    lForeX = -0.24 - 0.22 * runBlend - Math.max(0, -lSw) * 0.55;
+    rForeX = -0.24 - 0.22 * runBlend - Math.max(0, -rSw) * 0.55;
+  }
+
+  /* ---- apply to ordered bones using restRelCharQ ---- */
+  for (const b of orderedBones) {
+    const name = b.name;
+    let rx = 0, ry = 0, rz = 0;
+
+    if (name === 'waist') { rx = waistX; ry = waistY; rz = waistZ; }
+    else if (name === 'chest') { rx = chestX; ry = chestY; rz = chestZ; }
+    else if (name === 'neck') { rx = neckX; ry = neckY; rz = 0; }
+    else if (name === 'head') { rx = headX; ry = headY; rz = headZ; }
+
+    else if (name === 'leftThigh') { rx = lThighX; ry = lThighY; rz = lThighZ; }
+    else if (name === 'leftCalf') { rx = lCalfX; }
+    else if (name === 'leftFoot') { rx = lFootX; }
+    else if (name === 'rightThigh') { rx = rThighX; ry = rThighY; rz = rThighZ; }
+    else if (name === 'rightCalf') { rx = rCalfX; }
+    else if (name === 'rightFoot') { rx = rFootX; }
+
+    else if (name === 'leftUpperArm') { rx = lArmX; ry = lArmY; rz = lArmZ; }
+    else if (name === 'leftForearm') { rx = lForeX; }
+    else if (name === 'leftHand') { rx = lHandX; rz = lHandZ; }
+    else if (name === 'rightUpperArm') { rx = rArmX; ry = rArmY; rz = rArmZ; }
+    else if (name === 'rightForearm') { rx = rForeX; }
+    else if (name === 'rightHand') { rx = rHandX; rz = rHandZ; }
+
+    // order: Z first (adduct/raise), then X (swing/bend), then Y (inward/twist)
+    _euler.set(rx, ry, rz, 'YXZ'); // YXZ applies Z, then X, then Y intrinsically in Three? Wait:
+    // In Three.js Euler order 'YXZ': rotation matrix = R_y * R_x * R_z.
+    // On column vector v: v' = R_y * R_x * R_z * v -> applies Z first, then X, then Y. Perfect!
+    _qLocal.setFromEuler(_euler);
+
+    const parent = b.parent;
+    let parentAbs = _IDENT_Q;
+    let parentCur = _IDENT_Q;
+    if (parent && parent.isBone && parent.userData._absDq) {
+      parentAbs = parent.userData._absDq;
+      parentCur = parent.userData._curRel;
+    } else if (parent && parent.userData.restRelCharQ) {
+      parentCur = parent.userData.restRelCharQ;
+    }
+
+    // b._absDq = parentAbs * _qLocal
+    b.userData._absDq.copy(parentAbs).multiply(_qLocal);
+
+    // targetCur = b._absDq * restRelCharQ
+    _qTmp1.copy(b.userData._absDq).multiply(b.userData.restRelCharQ);
+    b.userData._curRel.copy(_qTmp1);
+
+    // localQ = inv(parentCur) * targetCur
+    _qTmp2.copy(parentCur).invert().multiply(_qTmp1);
+    b.quaternion.copy(_qTmp2);
+  }
+
+  // apply RIG debug local extra offsets
+  for (const name in debugOffsets) {
+    const o = debugOffsets[name];
+    if (!o) continue;
+    const x = +o.x || 0, y = +o.y || 0, z = +o.z || 0;
+    if (!x && !y && !z) continue;
+    const b = getBone(name);
+    if (!b) continue;
+    _euler.set(x * Math.PI / 180, y * Math.PI / 180, z * Math.PI / 180, 'XYZ');
+    _qTmp1.setFromEuler(_euler);
+    b.quaternion.multiply(_qTmp1);
+  }
+
+  charRoot.updateMatrixWorld(true);
 }
 
 /* ---------------- character update ---------------- */
@@ -504,17 +740,16 @@ function updateCharacter(dt) {
   if (moving) {
     if (pose === 'crouch') targetSpeed = 0.9;
     else if (mag < 0.45) targetSpeed = 1.6;      // inner circle -> WALK
-    else targetSpeed = (pose === 'gun') ? 3.8 : 4.4; // outer -> RUN
+    else targetSpeed = (pose === 'gun') ? 3.6 : 4.3; // outer -> RUN
   }
   speedCur += (targetSpeed - speedCur) * Math.min(1, dt * 7);
   if (speedCur < 0.02) speedCur = 0;
-  const runBlend = THREE.MathUtils.clamp((speedCur - 1.6) / 2.8, 0, 1);
+  const runBlend = THREE.MathUtils.clamp((speedCur - 1.6) / 2.6, 0, 1);
 
   /* facing */
   if (moving) {
     const desired = Math.atan2(mx, mz);
-    let d = desired - facingYaw;
-    d = wrapAngle(d);
+    let d = wrapAngle(desired - facingYaw);
     facingYaw += d * Math.min(1, dt * 12);
   }
 
@@ -541,9 +776,9 @@ function updateCharacter(dt) {
 
   /* root drop / pitch targets */
   let dropTarget = 0, pitchTarget = 0;
-  if (pose === 'crouch') { dropTarget = -0.26; }
-  else if (pose === 'sit') { dropTarget = -0.40; }
-  else if (pose === 'sleep') { dropTarget = 0.12; pitchTarget = -Math.PI / 2; }
+  if (pose === 'crouch') { dropTarget = -0.27; }
+  else if (pose === 'sit') { dropTarget = -0.42; }
+  else if (pose === 'sleep') { dropTarget = 0.13; pitchTarget = -Math.PI / 2; }
 
   dropCur += (dropTarget - dropCur) * Math.min(1, dt * 10);
   pitchCur += (pitchTarget - pitchCur) * Math.min(1, dt * 9);
@@ -554,142 +789,12 @@ function updateCharacter(dt) {
   charRoot.rotation.y = facingYaw;
   charRoot.rotation.z = 0;
   charQ.setFromEuler(charRoot.rotation);
-
-  /* ===== procedural pose ===== */
-  for (const b of boneList) b.quaternion.copy(baseQ.get(b));
   charRoot.updateMatrixWorld(true);
 
-  /* chest lean + head */
-  let lean = 0.02;
-  if (pose === 'crouch') lean = 0.28;
-  else if (pose === 'sit') lean = 0.06;
-  else if (pose === 'sleep') lean = 0;
-  else if (speedCur > 0.1) lean = 0.06 + 0.14 * runBlend;
+  /* apply procedural pose */
+  applyPoseSystem(dt, runBlend, !grounded);
 
-  aim(R.chest, R.neck, W(0, 1, lean));
-  charRoot.updateMatrixWorld(true);
-  aim(R.head, R.top, W(0, 1, 0.03));
-
-  const air = !grounded;
-
-  /* legs */
-  const legDefs = [
-    { side: 1, ph: phase, thigh: R.lThigh, calf: R.lCalf, foot: R.lFoot, toe: R.lToe },
-    { side: -1, ph: phase + Math.PI, thigh: R.rThigh, calf: R.rCalf, foot: R.rFoot, toe: R.rToe }
-  ];
-  for (const L of legDefs) {
-    const side = L.side;
-    let tDir, sDir, fDir;
-
-    if (pose === 'sleep') {
-      tDir = [side * 0.08, -1, 0];
-      sDir = [side * 0.03, -1, 0];
-      fDir = [0, 0, 1];
-    } else if (pose === 'sit') {
-      tDir = [side * 0.08, 0.02, 1];
-      sDir = [side * 0.03, -1, 0.04];
-      fDir = [side * 0.02, -0.08, 1];
-    } else if (pose === 'crouch') {
-      const sw = speedCur > 0.05 ? Math.sin(L.ph) * 0.35 : 0;
-      tDir = [side * 0.12, -0.5, 0.86 + sw];
-      sDir = [side * 0.05, -0.92, -0.28 - sw * 0.5];
-      fDir = [side * 0.03, -0.08, 1];
-    } else if (air) {
-      tDir = [side * 0.16, -0.35, 0.93];
-      sDir = [side * 0.06, -0.8, -0.55];
-      fDir = [side * 0.02, -0.15, 1];
-    } else {
-      const legAmp = 0.45 + 0.45 * runBlend;
-      const movingLeg = speedCur > 0.05 ? 1 : 0;
-      const a = Math.sin(L.ph) * legAmp * movingLeg;
-      const k = 0.06 + legAmp * 1.25 * Math.pow(Math.max(0, Math.cos(L.ph)), 1.5) * movingLeg;
-      const sa = a - k;
-      tDir = [side * 0.05, -Math.cos(a), Math.sin(a)];
-      sDir = [side * 0.02, -Math.cos(sa), Math.sin(sa)];
-      fDir = [side * 0.02, -0.10, 1];
-    }
-    aim(L.thigh, L.calf, W(...tDir));
-    aim(L.calf, L.foot, W(...sDir));
-    aim(L.foot, L.toe, W(...fDir));
-  }
-
-  /* arms */
-  const recoil = firingT > 0 ? Math.sin(Math.PI * (1 - firingT / 0.18)) : 0;
-  const armDefs = [
-    { side: 1, ph: phase + Math.PI, up: R.lUp, fore: R.lFore, hand: R.lHand, hdir: R.lHandDir },
-    { side: -1, ph: phase, up: R.rUp, fore: R.rFore, hand: R.rHand, hdir: R.rHandDir }
-  ];
-  for (const A of armDefs) {
-    const side = A.side;
-    let u, f, h;
-
-    if (pose === 'gun') {
-      if (side < 0) { // right shooting arm
-        u = [-0.08, -0.30 + 0.22 * recoil, 1];
-        f = [0.0, 0.02 + 0.26 * recoil, 1];
-        h = [0.0, 0.03 + 0.30 * recoil, 1];
-      } else { // left support arm
-        u = [-0.45, -0.32, 0.85];
-        f = [-0.35, 0.02, 0.95];
-        h = [-0.22, 0.06, 1];
-      }
-    } else if (pose === 'handL') {
-      if (side > 0) {
-        u = [0.20, 0.95, 0.10]; f = [0.12, 1, 0.05]; h = [0.05, 1, 0.02];
-      } else {
-        u = [side * 0.18, -1, 0.02]; f = [side * 0.07, -1, 0.12]; h = [side * 0.02, -0.95, 0.3];
-      }
-    } else if (pose === 'handR') {
-      if (side < 0) {
-        u = [-0.20, 0.95, 0.10]; f = [-0.12, 1, 0.05]; h = [-0.05, 1, 0.02];
-      } else {
-        u = [side * 0.18, -1, 0.02]; f = [side * 0.07, -1, 0.12]; h = [side * 0.02, -0.95, 0.3];
-      }
-    } else if (pose === 'sit') {
-      u = [side * 0.15, -0.75, 0.45];
-      f = [side * 0.05, -0.6, 0.75];
-      h = [side * 0.02, -0.55, 0.8];
-    } else if (pose === 'sleep') {
-      u = [side * 0.22, -1, 0.05];
-      f = [side * 0.16, -1, 0.03];
-      h = [side * 0.10, -1, 0.02];
-    } else if (pose === 'crouch') {
-      u = [side * 0.25, -0.65, 0.5];
-      f = [side * 0.10, -0.55, 0.8];
-      h = [side * 0.05, -0.4, 0.9];
-    } else if (air) {
-      u = [side * 0.6, -0.5, 0.25];
-      f = [side * 0.45, -0.7, 0.4];
-      h = [side * 0.35, -0.8, 0.45];
-    } else {
-      const armAmp = (0.32 + 0.28 * runBlend) * (speedCur > 0.05 ? 1 : 0);
-      const a = Math.sin(A.ph) * armAmp + (speedCur > 0.05 ? 0 : Math.sin(time * 1.6) * 0.03);
-      u = [side * 0.18, -Math.cos(a), Math.sin(a) * 0.9];
-      f = [side * 0.07, -Math.cos(a + 0.35), Math.sin(a + 0.35)];
-      h = [side * 0.02, -0.95, 0.3 + Math.sin(a + 0.35) * 0.5];
-    }
-
-    aim(A.up, A.fore, W(...u));
-    aim(A.fore, A.hand, W(...f));
-    aim(A.hand, A.hdir, W(...h));
-  }
-
-  /* debug offsets applied AFTER pose */
-  for (const name in debugOffsets) {
-    const o = debugOffsets[name];
-    if (!o) continue;
-    const x = +o.x || 0, y = +o.y || 0, z = +o.z || 0;
-    if (!x && !y && !z) continue;
-    const b = getBone(name);
-    if (!b) continue;
-    _eDbg.set(x * Math.PI / 180, y * Math.PI / 180, z * Math.PI / 180, 'XYZ');
-    _qA.setFromEuler(_eDbg);
-    b.quaternion.multiply(_qA);
-  }
-
-  charRoot.updateMatrixWorld(true);
-
-  /* firing spawn (uses updated matrices) */
+  /* firing */
   if (fireRequested) {
     fireRequested = false;
     if (fireCd <= 0 && pose === 'gun') {
@@ -711,7 +816,7 @@ function spawnShot() {
   const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(charQ).normalize();
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(charQ).normalize();
 
-  const muzzle = hp.clone().addScaledVector(fwd, 0.42).addScaledVector(up, 0.04);
+  const muzzle = hp.clone().addScaledVector(fwd, 0.36).addScaledVector(up, 0.04);
   const end = muzzle.clone().addScaledVector(fwd, 8);
   const len = muzzle.distanceTo(end);
 
@@ -760,7 +865,7 @@ function updateCamera(dt) {
   const cx = charRoot ? charRoot.position.x : 0;
   const cz = charRoot ? charRoot.position.z : 0;
   const baseDrop = charRoot ? (charRoot.position.y - jumpY) : 0;
-  const ty = baseDrop + (pose === 'sleep' ? 0.35 : 0.95);
+  const ty = baseDrop + (pose === 'sleep' ? 0.32 : 0.95);
 
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   camera.position.set(
@@ -775,8 +880,7 @@ function updateCamera(dt) {
 let hudTimer = 0;
 const poseBtnMap = { bCrouch: 'crouch', bSit: 'sit', bSleep: 'sleep', bGun: 'gun', bHandL: 'handL', bHandR: 'handR' };
 function updateHUD() {
-  const s = `POSE: ${pose.toUpperCase()} | SPD: ${speedCur.toFixed(1)} m/s | ${grounded ? 'GROUND' : 'AIR'}`;
-  $('status').textContent = s;
+  $('status').textContent = `POSE: ${pose.toUpperCase()} | SPD: ${speedCur.toFixed(1)} m/s | ${grounded ? 'GROUND' : 'AIR'}`;
   for (const id in poseBtnMap) {
     $(id).classList.toggle('on', pose === poseBtnMap[id]);
   }
